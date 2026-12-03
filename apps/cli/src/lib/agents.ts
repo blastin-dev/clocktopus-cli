@@ -1,6 +1,26 @@
 import { execFileSync } from "node:child_process";
 
 import type { HookDryRun } from "./hook-request.js";
+import { agentSkillsDir } from "./agent-skills.js";
+import {
+  AntigravityConfigParseError,
+  antigravityCredentialsPath,
+  antigravityHooksPath,
+  antigravityMcpPath,
+  antigravitySkillsDir,
+  applyAntigravityHooks,
+  applyAntigravityMcp,
+  readAntigravityContextCommand,
+  readAntigravityCredentials,
+  readAntigravityHookCommands,
+  readAntigravityJson,
+  readAntigravityMcpUrl,
+  removeAntigravityCredentials,
+  removeAntigravityHooks,
+  removeAntigravityMcp,
+  writeAntigravityCredentials,
+  writeAntigravityJson,
+} from "./antigravity-config.js";
 import {
   applyTelemetrySettings,
   readInstalledTelemetry,
@@ -70,7 +90,12 @@ import {
   writeOpencodePlugin,
 } from "./opencode-config.js";
 
-export type AgentId = "claude" | "codex" | "opencode" | "cursor";
+export type AgentId =
+  | "claude"
+  | "codex"
+  | "opencode"
+  | "cursor"
+  | "antigravity";
 
 // What `agent setup` lets the user choose. Telemetry and the session hooks are
 // always installed: the hook is the only source of a session's repository.
@@ -83,7 +108,8 @@ export type AgentProviderId =
   | "claude_code"
   | "codex_cli"
   | "opencode"
-  | "cursor";
+  | "cursor"
+  | "antigravity";
 
 export type AgentTelemetryState = {
   token: string | null;
@@ -121,8 +147,8 @@ export type AgentAdapter = {
   hostRepeatsSessionEnd: boolean;
   // How the user signs this agent in to the Clocktopus MCP server.
   mcpSignIn: string;
-  // True where `agent setup` installs the skills into `~/.agents/skills`.
-  usesSharedSkills: boolean;
+  // Where `agent setup` installs the skills; null where the Claude plugin carries them.
+  skillsDir: (() => string) | null;
   // True where the host adds a SessionStart hook's stdout to the session, so
   // `agent context` is installed beside the telemetry hook.
   runsContextHook: boolean;
@@ -162,7 +188,8 @@ export function isConfigParseError(error: unknown): error is Error {
   return (
     error instanceof SettingsParseError ||
     error instanceof CodexConfigParseError ||
-    error instanceof CursorConfigParseError
+    error instanceof CursorConfigParseError ||
+    error instanceof AntigravityConfigParseError
   );
 }
 
@@ -188,7 +215,7 @@ const claudeAdapter: AgentAdapter = {
   hostRunsHooksAsync: true,
   hostRepeatsSessionEnd: false,
   mcpSignIn: "/mcp in Claude Code",
-  usesSharedSkills: false,
+  skillsDir: null,
   runsContextHook: true,
 
   paths: () => [settingsPath()],
@@ -245,7 +272,7 @@ const codexAdapter: AgentAdapter = {
   hostRunsHooksAsync: false,
   hostRepeatsSessionEnd: false,
   mcpSignIn: `codex mcp login ${MCP_SERVER_NAME}`,
-  usesSharedSkills: true,
+  skillsDir: agentSkillsDir,
   runsContextHook: true,
 
   paths: () => [codexConfigPath(), codexHooksPath(), codexCredentialsPath()],
@@ -383,7 +410,7 @@ const opencodeAdapter: AgentAdapter = {
   // The plugin maps the end of every turn to SessionEnd.
   hostRepeatsSessionEnd: true,
   mcpSignIn: `opencode mcp auth ${MCP_SERVER_NAME}`,
-  usesSharedSkills: true,
+  skillsDir: agentSkillsDir,
   // OpenCode has no hook whose output reaches the session; `link_session` finds
   // its session without the id.
   runsContextHook: false,
@@ -496,7 +523,7 @@ const cursorAdapter: AgentAdapter = {
   hostRunsHooksAsync: false,
   hostRepeatsSessionEnd: false,
   mcpSignIn: `Cursor Settings → MCP, or cursor-agent mcp login ${MCP_SERVER_NAME}`,
-  usesSharedSkills: true,
+  skillsDir: agentSkillsDir,
   // Through the `additional_context` of the JSON `agent context` prints.
   runsContextHook: true,
 
@@ -578,12 +605,123 @@ const cursorAdapter: AgentAdapter = {
   pendingActions: () => [],
 };
 
+const antigravityAdapter: AgentAdapter = {
+  id: "antigravity",
+  label: "Antigravity",
+  provider: "antigravity",
+  binary: "agy",
+  // The IDE's shell command; `agy` is its CLI.
+  otherBinaries: ["antigravity"],
+  // Antigravity exports no usage from the user's machine.
+  reportsSpend: false,
+  // Antigravity waits for a hook to exit.
+  hostRunsHooksAsync: false,
+  // `Stop` stands in for SessionEnd and fires at the end of every turn.
+  hostRepeatsSessionEnd: true,
+  mcpSignIn: "the browser page Antigravity opens on its first call",
+  skillsDir: antigravitySkillsDir,
+  // Through the `injectSteps` of the JSON `agent context` prints.
+  runsContextHook: true,
+
+  paths: () => [
+    antigravityHooksPath(),
+    antigravityMcpPath(),
+    antigravityCredentialsPath(),
+  ],
+
+  read() {
+    const hooks = readAntigravityJson(antigravityHooksPath());
+    const credentials = readAntigravityCredentials();
+    return {
+      token: credentials.credentials?.token ?? null,
+      endpoint: credentials.credentials?.endpoint ?? null,
+      hookCommands: readAntigravityHookCommands(hooks.file),
+      missingLanes: [],
+      modifiedAt: newest([hooks.modifiedAt, credentials.modifiedAt]),
+      paths: [hooks.path, antigravityMcpPath(), credentials.path],
+      mcpUrl: readAntigravityMcpUrlSafely(),
+      contextCommand: readAntigravityContextCommand(hooks.file),
+    };
+  },
+
+  apply(input) {
+    writeAntigravityCredentials(input);
+
+    const hooks = readAntigravityJson(antigravityHooksPath());
+    const written = writeAntigravityJson(
+      applyAntigravityHooks(hooks.file, input),
+      hooks.path,
+    );
+    const backupPaths = written.backupPath ? [written.backupPath] : [];
+    if (!input.mcp) return { backupPaths };
+
+    // The hooks are already installed, so an `mcp_config.json` that cannot be read
+    // costs only the MCP server.
+    try {
+      const mcp = readAntigravityJson(antigravityMcpPath());
+      const mcpWritten = writeAntigravityJson(
+        applyAntigravityMcp(mcp.file, input),
+        mcp.path,
+      );
+      if (mcpWritten.backupPath) backupPaths.push(mcpWritten.backupPath);
+      return { backupPaths };
+    } catch (error) {
+      return {
+        backupPaths,
+        warnings: [
+          `MCP server not added: ${error instanceof Error ? error.message : "unknown error"}`,
+        ],
+      };
+    }
+  },
+
+  remove() {
+    const removed: string[] = [];
+
+    const hooks = readAntigravityJson(antigravityHooksPath());
+    if (hooks.exists) {
+      const result = removeAntigravityHooks(hooks.file);
+      if (result.removed) {
+        writeAntigravityJson(result.file, hooks.path);
+        removed.push("SessionStart/Stop hooks");
+      }
+    }
+
+    try {
+      const mcp = readAntigravityJson(antigravityMcpPath());
+      const result = removeAntigravityMcp(mcp.file);
+      if (result.removed) {
+        writeAntigravityJson(result.file, mcp.path);
+        removed.push(`mcpServers.${MCP_SERVER_NAME}`);
+      }
+    } catch {
+      // An `mcp_config.json` that cannot be read holds no entry setup wrote.
+    }
+
+    if (removeAntigravityCredentials())
+      removed.push(antigravityCredentialsPath());
+    return { removed };
+  },
+
+  pendingActions: () => [],
+};
+
 export const AGENTS: readonly AgentAdapter[] = [
   claudeAdapter,
   codexAdapter,
   opencodeAdapter,
   cursorAdapter,
+  antigravityAdapter,
 ];
+
+// Each folder some agent loads the skills from, once.
+export function skillsDirs(agents: readonly AgentAdapter[] = AGENTS) {
+  return [
+    ...new Set(
+      agents.flatMap((agent) => (agent.skillsDir ? [agent.skillsDir()] : [])),
+    ),
+  ];
+}
 
 export type AgentSurvey = {
   agent: AgentAdapter;
@@ -645,6 +783,16 @@ function installedOpencodePluginApi() {
 function readCursorMcpUrlSafely(): string | null {
   try {
     return readCursorMcpUrl(readCursorJson(cursorMcpPath()).file);
+  } catch {
+    return null;
+  }
+}
+
+function readAntigravityMcpUrlSafely(): string | null {
+  try {
+    return readAntigravityMcpUrl(
+      readAntigravityJson(antigravityMcpPath()).file,
+    );
   } catch {
     return null;
   }

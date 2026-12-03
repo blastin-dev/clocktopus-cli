@@ -35,8 +35,8 @@ import {
 // hence `--provider`. It is the only source of `cwd` in the pipeline, so without this
 // hook a session cannot be attributed to a repository.
 //
-// Contract with the host: never write to stdout (Claude Code parses it), never throw,
-// always exit 0.
+// Contract with the host: never write to stdout (Claude Code parses it) except
+// Antigravity's `{}`, never throw, always exit 0.
 //
 // Codex skips an async SessionStart on 0.147 and clamps SessionEnd to 3s, less than
 // `TIMEOUT_MS` in `lib/hook-request.ts`, so hosts without `hostRunsHooksAsync` get no `async` key and this
@@ -436,6 +436,11 @@ export async function hookCommand(options: {
       options.dryRun,
       process.env.CLOCKTOPUS_HOOK_DRY_RUN,
     );
+    // Antigravity reads a hook's stdout as JSON; `{}` asks nothing of it. The
+    // detached child's stdout goes nowhere.
+    if (agent.provider === "antigravity" && !options.detached && !dryRun) {
+      process.stdout.write("{}\n");
+    }
     await run(agent, options.detached === true, dryRun);
     // On a machine only agents drive, the hook is the first command a new
     // version runs.

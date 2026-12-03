@@ -199,7 +199,7 @@ describe("refreshAgentSetup", () => {
     const report = refreshAgentSetup({ agents: [], run: claude().run });
 
     expect(report.lines).toEqual([
-      expect.stringMatching(/^Skills: .*clocktopus-start-work/),
+      expect.stringMatching(/^Skills in .*clocktopus-start-work/),
     ]);
   });
 

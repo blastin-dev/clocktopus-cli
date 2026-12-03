@@ -1,6 +1,31 @@
 import { describe, expect, it } from "vitest";
 
-import { sessionContext, upgradeNote } from "./context.js";
+import { contextOutput, sessionContext, upgradeNote } from "./context.js";
+
+describe("contextOutput", () => {
+  it("prints the line as it is for Claude Code and Codex", () => {
+    expect(contextOutput("codex_cli", "Clocktopus: hi")).toBe(
+      "Clocktopus: hi\n",
+    );
+  });
+
+  it("wraps the line in Cursor's additional_context", () => {
+    expect(JSON.parse(contextOutput("cursor", "Clocktopus: hi"))).toEqual({
+      additional_context: "Clocktopus: hi",
+    });
+  });
+
+  it("prints nothing without a line, except Antigravity's empty JSON", () => {
+    expect(contextOutput("cursor", null)).toBe("");
+    expect(JSON.parse(contextOutput("antigravity", null))).toEqual({});
+  });
+
+  it("injects the line as a system message step for Antigravity", () => {
+    expect(JSON.parse(contextOutput("antigravity", "Clocktopus: hi"))).toEqual({
+      injectSteps: [{ systemMessage: { systemMessage: "Clocktopus: hi" } }],
+    });
+  });
+});
 
 describe("sessionContext", () => {
   it("names the task a branch carries, with the session id and agent", () => {

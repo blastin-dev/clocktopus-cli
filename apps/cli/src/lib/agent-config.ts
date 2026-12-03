@@ -9,6 +9,10 @@ import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
 
 import type { AgentId, AgentProviderId } from "./agents.js";
+import {
+  antigravityCredentialsPath,
+  readAntigravityCredentials,
+} from "./antigravity-config.js";
 import { readInstalledTelemetry, settingsPath } from "./claude-settings.js";
 import { codexCredentialsPath, readCodexCredentials } from "./codex-config.js";
 import {
@@ -25,7 +29,7 @@ import { opencodePluginPath, readOpencodePlugin } from "./opencode-config.js";
 
 // Claude Code applies `settings.json` `env` over the inherited shell environment, so the
 // environment wins; the source is reported so `doctor` can name the file that is winning.
-// Codex, OpenCode and Cursor inject nothing into the hook's environment, so a file
+// Codex, OpenCode, Cursor and Antigravity inject nothing into the hook's environment, so a file
 // setup writes is the source.
 
 export type CredentialSource = "environment" | "settings" | "none";
@@ -60,6 +64,10 @@ export function resolveAgentCredentials(
       const { credentials } = readCursorCredentials();
       fileToken = credentials?.token;
       fileEndpoint = credentials?.endpoint;
+    } else if (agent === "antigravity") {
+      const { credentials } = readAntigravityCredentials();
+      fileToken = credentials?.token;
+      fileEndpoint = credentials?.endpoint;
     } else {
       const installed = readInstalledTelemetry();
       fileToken = installed.env.CLOCKTOPUS_INGEST_TOKEN;
@@ -86,7 +94,9 @@ export function resolveAgentCredentials(
           ? opencodePluginPath()
           : agent === "cursor"
             ? cursorCredentialsPath()
-            : settingsPath(),
+            : agent === "antigravity"
+              ? antigravityCredentialsPath()
+              : settingsPath(),
   };
 }
 

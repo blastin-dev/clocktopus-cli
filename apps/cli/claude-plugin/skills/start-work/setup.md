@@ -8,11 +8,12 @@ what to do on `no_project`.
 If the Clocktopus MCP tools aren't available, the server needs signing in.
 Ask the user to sign in, then continue: `/mcp` in Claude Code,
 `codex mcp login clocktopus` in Codex, `opencode mcp auth clocktopus` in
-OpenCode.
+OpenCode. Antigravity opens a browser page to sign in the next time it calls
+the server.
 
 ## The session id
 
-At session start, Claude Code, Codex and Cursor show a line from Clocktopus
+At session start, Claude Code, Codex, Cursor and Antigravity show a line from Clocktopus
 saying whether the current branch carries a task, with the session id and
 agent (`Session id: …, agent codex_cli.`). Pass them as `agentSessionId` and
 `agent` where a skill ties the session to a task. OpenCode shows no such line:

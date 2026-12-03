@@ -411,7 +411,13 @@ export const mostUrgent = (agents) =>
 
 // The agents `clocktopus agent setup` tracks, by their key in Herdr's program table: `AgentId` in
 // `apps/cli/src/lib/agents.ts`.
-export const TRACKED_AGENTS = ["claude", "codex", "opencode", "cursor"];
+export const TRACKED_AGENTS = [
+  "claude",
+  "codex",
+  "opencode",
+  "cursor",
+  "antigravity",
+];
 
 // The agents installed on the space's machine, those Clocktopus tracks first, each group in
 // `knownAgents()`'s order (most picked first).

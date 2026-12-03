@@ -262,7 +262,8 @@ async function agentChecks(
   if (state.mcpUrl !== undefined) {
     checks.push(checkMcpServer(entry, state.mcpUrl));
   }
-  if (entry.agent.usesSharedSkills) checks.push(checkSharedSkills(entry));
+  const skillsDir = entry.agent.skillsDir?.();
+  if (skillsDir) checks.push(checkSkills(entry, skillsDir));
 
   checks.push(checkRestartNeeded(entry, state.modifiedAt));
 
@@ -366,7 +367,7 @@ function checkMcpServer(entry: AgentSurvey, url: string | null): Check {
     ? {
         label: "MCP server",
         ok: true,
-        detail: `${url} (sign in once with '${entry.agent.mcpSignIn}')`,
+        detail: `${url} (sign in once with: ${entry.agent.mcpSignIn})`,
       }
     : {
         label: "MCP server",
@@ -376,11 +377,11 @@ function checkMcpServer(entry: AgentSurvey, url: string | null): Check {
       };
 }
 
-function checkSharedSkills(entry: AgentSurvey): Check {
+function checkSkills(entry: AgentSurvey, dir: string): Check {
   const fix = `clocktopus agent setup --agent ${entry.agent.id} --component skills`;
   let skills;
   try {
-    skills = readAgentSkills();
+    skills = readAgentSkills({ targetDir: dir });
   } catch (error) {
     return {
       label: "Skills",

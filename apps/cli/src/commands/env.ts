@@ -1,6 +1,10 @@
 import type { AgentComponent } from "../lib/agents.js";
 import { hasAgentSkills } from "../lib/agent-skills.js";
-import { findMachineTelemetry, surveyAgents } from "../lib/agents.js";
+import {
+  findMachineTelemetry,
+  skillsDirs,
+  surveyAgents,
+} from "../lib/agents.js";
 import { ApiError, get } from "../lib/api.js";
 import { readMarketplacePlugin } from "../lib/claude-plugin.js";
 import { describeEnvironment } from "../lib/cli-environment.js";
@@ -235,7 +239,12 @@ function installedComponents(
     });
   return [
     ...(hasMcp ? (["mcp"] as const) : []),
-    ...(plugin?.skills || hasAgentSkills() ? (["skills"] as const) : []),
+    ...(plugin?.skills ||
+    skillsDirs(configured.map((entry) => entry.agent)).some((targetDir) =>
+      hasAgentSkills({ targetDir }),
+    )
+      ? (["skills"] as const)
+      : []),
     ...(plugin?.panel ? (["panel"] as const) : []),
   ];
 }

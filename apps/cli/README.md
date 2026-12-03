@@ -257,6 +257,7 @@ with the ones found on PATH already ticked, then which extras to install:
 │  ◼ Codex CLI (0.147.0)
 │  ◻ OpenCode (not on PATH)
 │  ◼ Cursor (1.7.52)
+│  ◻ Antigravity (not on PATH)
 └
 
 ●  Telemetry and the session hooks are always installed. The hook tells
@@ -276,12 +277,13 @@ in. An extra left unticked is left as it is in the agent's config. `--agent`
 and `--component` answer the questions up front, and a non-interactive shell
 skips both and installs everything into every agent found.
 
-| Agent       | `--agent` id | Writes                                                                         |
-| ----------- | ------------ | ------------------------------------------------------------------------------ |
-| Claude Code | `claude`     | `~/.claude/settings.json`, the plugin                                          |
-| Codex CLI   | `codex`      | `~/.codex/hooks.json`, `clocktopus.json`, `config.toml`, `~/.agents/skills`    |
-| OpenCode    | `opencode`   | `~/.config/opencode/plugin/clocktopus.js`, `opencode.json`, `~/.agents/skills` |
-| Cursor      | `cursor`     | `~/.cursor/hooks.json`, `mcp.json`, `clocktopus.json`, `~/.agents/skills`      |
+| Agent       | `--agent` id  | Writes                                                                                         |
+| ----------- | ------------- | ---------------------------------------------------------------------------------------------- |
+| Claude Code | `claude`      | `~/.claude/settings.json`, the plugin                                                          |
+| Codex CLI   | `codex`       | `~/.codex/hooks.json`, `clocktopus.json`, `config.toml`, `~/.agents/skills`                    |
+| OpenCode    | `opencode`    | `~/.config/opencode/plugin/clocktopus.js`, `opencode.json`, `~/.agents/skills`                 |
+| Cursor      | `cursor`      | `~/.cursor/hooks.json`, `mcp.json`, `clocktopus.json`, `~/.agents/skills`                      |
+| Antigravity | `antigravity` | `~/.gemini/config/hooks.json`, `mcp_config.json`, `clocktopus.json`, `~/.gemini/config/skills` |
 
 It mints **one** ingest token for the machine, writes each agent's exporter
 configuration and `SessionStart` / `SessionEnd` hooks, then confirms the
@@ -327,15 +329,18 @@ out yourself by unticking it, or with `--component mcp,skills`.
 `claude-plugin/README.md` describes it in full.
 
 For Codex CLI, OpenCode and Cursor it copies the same skills into
-`~/.agents/skills`, which all three load, as `clocktopus-create-task`,
+`~/.agents/skills`, which all three load, and for Antigravity into
+`~/.gemini/config/skills`, as `clocktopus-create-task`,
 `clocktopus-start-work`, `clocktopus-review-work`, `clocktopus-refine` and
 `clocktopus-create-goal`
 (renamed so they cannot collide with skills of your own), and adds the MCP server to each
 agent's own config: `[mcp_servers.clocktopus]` in `~/.codex/config.toml`,
 `mcp.servers.clocktopus` in OpenCode 2's `opencode.json` (`mcp.clocktopus` in
 OpenCode 1's), and `mcpServers.clocktopus` in
-`~/.cursor/mcp.json`. Sign in to it once with `codex mcp login clocktopus`,
-`opencode mcp auth clocktopus`, or from Cursor Settings → MCP.
+`~/.cursor/mcp.json` and, as a `serverUrl`, in
+`~/.gemini/config/mcp_config.json`. Sign in to it once with `codex mcp login clocktopus`,
+`opencode mcp auth clocktopus`, or from Cursor Settings → MCP; Antigravity
+opens the browser to sign in the first time it calls the server.
 
 The six skills keep you in flow: note an idea with `create-task` and take it
 to a pull request with `start-work`, or set a goal with `create-goal` and have
@@ -369,10 +374,11 @@ the code leave open and writes your answers into the task; then it does the
 work, runs the repository's checks, commits with the key in the scope and
 opens the pull request, stopping to ask when a decision is open, checks fail,
 or the next step goes beyond a pull request. A synchronous `SessionStart`
-hook, `clocktopus agent context`, tells each Claude Code, Codex and Cursor
-session which task its branch carries, or that it carries none, with the
-session's id and agent; for Cursor it prints that as the JSON
-`additional_context` Cursor reads. When that line prompts `start-work` in a
+hook, `clocktopus agent context`, tells each Claude Code, Codex, Cursor and
+Antigravity session which task its branch carries, or that it carries none,
+with the session's id and agent; for Cursor it prints that as the JSON
+`additional_context` Cursor reads, and for Antigravity as a `systemMessage`
+in `injectSteps`. When that line prompts `start-work` in a
 session started for something else, it only ties the session and sets up the
 branch. OpenCode has no hook whose output reaches the session, so there the
 skill calls `link_session` without an id and Clocktopus ties the session live
@@ -462,6 +468,20 @@ duration is the session's length as Cursor measures it, which can include time
 the agent sat waiting for you. Cursor passes a hook no
 environment, so the token sits in `~/.cursor/clocktopus.json`, readable only by
 you. It is detected by `cursor-agent` or the IDE's `cursor` command.
+
+**Antigravity reports sessions, not spend.** Antigravity exports no usage
+from your machine, so setup adds a `clocktopus` hook to
+`~/.gemini/config/hooks.json`, read by the `agy` CLI and the IDE alike:
+`clocktopus agent hook` and `clocktopus agent context` on `SessionStart`, and
+`clocktopus agent hook` on `Stop`. Antigravity has no session-end event, so
+each `Stop`, at the end of every turn, is sent as `SessionEnd`: the session
+closes after its first turn, and each later turn moves its end and adds its
+commits. Clocktopus records when each session ran, its repository,
+branch, commits and task, with the conversation id as the session id, but
+no tokens, cost or runtime. Antigravity passes a hook no documented
+environment, so the token sits in `~/.gemini/config/clocktopus.json`,
+readable only by you. It is detected by `agy` or the IDE's `antigravity`
+command.
 
 **Codex reports through its hook.** Codex's own OpenTelemetry log exporter
 sends tool output (commands and the files they print) along with the token
@@ -617,13 +637,14 @@ clocktopus agent disable [--revoke] [--agent <ids>]
 Removes this machine's telemetry configuration from every agent, leaving any
 hooks and settings you added yourself untouched. For Claude Code it also
 uninstalls the Clocktopus plugin and removes its local marketplace; for Codex,
-OpenCode and Cursor it removes the MCP server entry, and the skills in
-`~/.agents/skills` once none of them still reports.
+OpenCode, Cursor and Antigravity it removes the MCP server entry, and the
+skills in `~/.agents/skills` or `~/.gemini/config/skills` once no agent that
+loads them still reports.
 
-| Option        | Description                                                                                       |
-| ------------- | ------------------------------------------------------------------------------------------------- |
-| `--revoke`    | Also revoke the ingest token, making it useless everywhere.                                       |
-| `-a, --agent` | Remove only these agents (`claude`, `codex`, `opencode`, `cursor`), leaving the others reporting. |
+| Option        | Description                                                                                                      |
+| ------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `--revoke`    | Also revoke the ingest token, making it useless everywhere.                                                      |
+| `-a, --agent` | Remove only these agents (`claude`, `codex`, `opencode`, `cursor`, `antigravity`), leaving the others reporting. |
 
 `--revoke` is ignored when combined with `--agent`: the token is shared by
 every agent on the machine, so killing it while another one still has it
@@ -651,10 +672,10 @@ monorepo, under `packages/core/src/agent-telemetry/`.
 | Claude Code          | Claude Code's own logs exporter       | `/v1/logs`          | Claude Code's event stream: prompt, API request, tool and sub-agent events, with their content redacted while the content flags are off                                                                         | Claude Code, configured by [`src/lib/claude-settings.ts`](src/lib/claude-settings.ts)                           |
 | Codex CLI            | `clocktopus agent hook`               | `/v1/traces`        | Token totals per model, the duration of each completed turn, the session id and Codex's version                                                                                                                 | [`src/lib/codex-spend.ts`](src/lib/codex-spend.ts), from [`src/lib/codex-rollout.ts`](src/lib/codex-rollout.ts) |
 | OpenCode             | The generated plugin                  | `/v1/traces`        | Per model call: its start and end, the session id, model, provider, token counts and OpenCode's own cost estimate, plus OpenCode's version                                                                      | [`src/lib/opencode-config.ts`](src/lib/opencode-config.ts) (`buildOpencodePlugin`)                              |
-| All four             | `clocktopus agent hook`               | `/v1/agent-session` | The session report (next table)                                                                                                                                                                                 | [`src/commands/agent/hook.ts`](src/commands/agent/hook.ts)                                                      |
+| All five             | `clocktopus agent hook`               | `/v1/agent-session` | The session report (next table)                                                                                                                                                                                 | [`src/commands/agent/hook.ts`](src/commands/agent/hook.ts)                                                      |
 | None (setup, doctor) | `clocktopus agent setup` and `doctor` | `/v1/verify`        | `{}`, to check the token                                                                                                                                                                                        | [`src/lib/agent-receiver.ts`](src/lib/agent-receiver.ts)                                                        |
 
-Cursor sends only the session report. OpenCode's plugin hands its session
+Cursor and Antigravity send only the session report. OpenCode's plugin hands its session
 start and end to `clocktopus agent hook` as a session id, event name and
 directory. `clocktopus agent context` makes no request at all: it reads local
 git state and prints to the session.
@@ -663,7 +684,7 @@ The session report, from every agent:
 
 | Field                               | Value                                                                                                                                                     |
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `provider`                          | `claude_code`, `codex_cli`, `opencode` or `cursor`                                                                                                        |
+| `provider`                          | `claude_code`, `codex_cli`, `opencode`, `cursor` or `antigravity`                                                                                         |
 | `session_id`, `hook_event_name`     | The agent's session id; `SessionStart` or `SessionEnd`                                                                                                    |
 | `cwd`                               | The session's directory, as `~/…` when it is under your home directory ([`src/lib/home-relative-path.ts`](src/lib/home-relative-path.ts))                 |
 | `source`, `reason`                  | The start source and end reason the agent passes its hook, when it passes one                                                                             |
@@ -693,7 +714,8 @@ line all resolve it, through
 rewrites need nothing extra: git applies them before printing a remote.
 
 The hook reads only `session_id`, `cwd` (or Cursor's `workspace_roots`),
-`hook_event_name`, `duration_ms`, `source`, `reason` and `transcript_path` from
+`hook_event_name`, `duration_ms`, `source`, `reason` and `transcript_path`, or
+Antigravity's `conversationId`, `workspacePaths` and `hookEventName`, from
 what the agent pipes it, and ignores the rest
 ([`src/lib/hook-payload.ts`](src/lib/hook-payload.ts)). `transcript_path` is
 never sent: for Codex it locates the session's rollout file, of which only the
@@ -768,10 +790,11 @@ revokes it.
 | Codex CLI   | `~/.codex/clocktopus.json`                                                                  |
 | OpenCode    | `~/.config/opencode/plugin/clocktopus.js`                                                   |
 | Cursor      | `~/.cursor/clocktopus.json`                                                                 |
+| Antigravity | `~/.gemini/config/clocktopus.json`                                                          |
 
 Each is written to a new file at mode `0600` and renamed into place, so only
 you can read it ([`src/lib/credentials-file.ts`](src/lib/credentials-file.ts)
-for the two `clocktopus.json` files). The `.clocktopus-backup` copy setup keeps
+for the `clocktopus.json` files). The `.clocktopus-backup` copy setup keeps
 of `settings.json` and of the plugin has the mode of the file it copies.
 
 The MCP server and the skills are separate from all of the above: they send

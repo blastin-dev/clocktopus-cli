@@ -148,4 +148,63 @@ describe("readHookPayload", () => {
       transcriptPath: null,
     });
   });
+
+  it("reads Antigravity's conversation id and workspace path at SessionStart", () => {
+    expect(
+      readHookPayload(
+        {
+          conversationId: "c0ffee12-3456-4789-abcd-ef0123456789",
+          workspacePaths: ["/home/dana/work/acme-portal"],
+          hookEventName: "SessionStart",
+          modelName: "gemini-3-pro",
+        },
+        undefined,
+      ),
+    ).toMatchObject({
+      sessionId: "c0ffee12-3456-4789-abcd-ef0123456789",
+      cwd: "/home/dana/work/acme-portal",
+      eventName: "SessionStart",
+    });
+  });
+
+  it("reads Antigravity's Stop as SessionEnd, preferring cwd over the workspace path", () => {
+    expect(
+      readHookPayload(
+        {
+          conversationId: "c0ffee12",
+          cwd: "/home/dana/work/acme-portal/api",
+          workspacePaths: ["/home/dana/work/acme-portal"],
+          hookEventName: "Stop",
+          terminationReason: "NO_TOOL_CALL",
+          fullyIdle: true,
+        },
+        undefined,
+      ),
+    ).toMatchObject({
+      sessionId: "c0ffee12",
+      cwd: "/home/dana/work/acme-portal/api",
+      eventName: "SessionEnd",
+    });
+  });
+
+  it("falls back to Antigravity's workspace path when cwd is empty", () => {
+    expect(
+      readHookPayload(
+        {
+          conversationId: "c0ffee12",
+          cwd: "",
+          workspacePaths: ["/home/dana/work/acme-portal"],
+          hookEventName: "SessionStart",
+        },
+        undefined,
+      ).cwd,
+    ).toBe("/home/dana/work/acme-portal");
+  });
+
+  it("leaves another host's Stop as Stop", () => {
+    expect(
+      readHookPayload({ session_id: "abc", hook_event_name: "Stop" }, undefined)
+        .eventName,
+    ).toBe("Stop");
+  });
 });
