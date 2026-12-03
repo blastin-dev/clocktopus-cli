@@ -1,6 +1,10 @@
 import { clearHookState } from "../../lib/agent-hook-state.js";
 import { removeAgentSkills } from "../../lib/agent-skills.js";
-import { isConfigParseError, surveyAgents } from "../../lib/agents.js";
+import {
+  isConfigParseError,
+  skillsDirs,
+  surveyAgents,
+} from "../../lib/agents.js";
 import { ApiError, request } from "../../lib/api.js";
 import { removeClaudePlugin } from "../../lib/claude-plugin.js";
 import {
@@ -63,18 +67,17 @@ export async function disableCommand(options: {
     }
   }
 
-  // The shared skills go with the last agent that loads them.
-  const stillSharing = survey.some(
-    (entry) =>
-      entry.agent.usesSharedSkills &&
-      !targets.includes(entry) &&
-      entry.configured,
+  // Each skills folder goes with the last agent that loads it.
+  const keptDirs = skillsDirs(
+    survey
+      .filter((entry) => !targets.includes(entry) && entry.configured)
+      .map((entry) => entry.agent),
   );
-  if (!stillSharing && targets.some((entry) => entry.agent.usesSharedSkills)) {
-    const removed = removeAgentSkills();
-    if (removed.length > 0) {
-      cleaned.push({ label: "Shared skills", removed });
-    }
+  const removedSkills = skillsDirs(targets.map((entry) => entry.agent))
+    .filter((dir) => !keptDirs.includes(dir))
+    .flatMap((dir) => removeAgentSkills({ targetDir: dir }));
+  if (removedSkills.length > 0) {
+    cleaned.push({ label: "Skills", removed: removedSkills });
   }
 
   const agent = getAgentConfig();

@@ -12,8 +12,9 @@ import { join, relative } from "node:path";
 import type { AgentProviderId } from "./agents.js";
 import { pluginSourceDir } from "./claude-plugin.js";
 
-// Codex and OpenCode both load `~/.agents/skills/<name>/SKILL.md`. The skills
-// the Claude plugin carries are copied there as `clocktopus-<name>`, so they
+// Codex, OpenCode and Cursor load `~/.agents/skills/<name>/SKILL.md`, and
+// Antigravity the same layout in its own folder (each adapter's `skillsDir`).
+// The skills the Claude plugin carries are copied there as `clocktopus-<name>`, so they
 // cannot collide with the user's own, with the frontmatter `name` rewritten to
 // match the folder, which OpenCode requires.
 

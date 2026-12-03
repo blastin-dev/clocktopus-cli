@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.17.0](https://github.com/blastin-dev/clocktopus/compare/cli-v0.16.0...cli-v0.17.0) (2026-12-03)
+
+
+### Features
+
+* **clk-133:** review work with a multi-provider council that debates to consensus ([e2a1216](https://github.com/blastin-dev/clocktopus/commit/e2a12168edc6d4d96f0c57f169bf64819a9a5944))
+* **clk-133:** review work with a multi-provider council that debates to consensus ([b04c101](https://github.com/blastin-dev/clocktopus/commit/b04c101f7917bdffedc0cda94c273655f018aa63))
+* **clk-137:** set up Antigravity from clocktopus agent setup ([c8a2556](https://github.com/blastin-dev/clocktopus/commit/c8a25563111e4c8060f1858acc3068f21eb5aba6))
+* **clk-137:** set up Antigravity from clocktopus agent setup ([5f9c514](https://github.com/blastin-dev/clocktopus/commit/5f9c5145c1c45f1f6fee879e2f644f1c544a6d73))
+
+
+### Bug Fixes
+
+* **clk-133:** fix the council's headless routes, schema and seat rules from its first review ([fa130f3](https://github.com/blastin-dev/clocktopus/commit/fa130f318d1b6e98b84f00c87178c1537f0c18ea))
+* **clk-133:** give the OpenCode reviewer a unique hook-free worktree and an absolute brief ([9b37678](https://github.com/blastin-dev/clocktopus/commit/9b376789dcfa16535b1e2375f9b0b865755fc7d4))
+* **clk-133:** keep model and effort on codex resume and isolate the OpenCode reviewer ([b1e69d2](https://github.com/blastin-dev/clocktopus/commit/b1e69d2a9e2a1d88fa1d7fddcc007d910ab9f44f))
+* **clk-133:** name the OpenCode worktree by its literal path in later rounds and clean stray files ([19e42d0](https://github.com/blastin-dev/clocktopus/commit/19e42d09866815d774c7665430a3ac5882c8643b))
+* **clk-137:** answer Antigravity hooks with JSON and match its OAuth client ([0ab05d1](https://github.com/blastin-dev/clocktopus/commit/0ab05d1bcda280241aa711aef0e845817f58f5b5))
+
 ## [0.16.0](https://github.com/blastin-dev/clocktopus/compare/cli-v0.15.0...cli-v0.16.0) (2026-11-26)
 
 

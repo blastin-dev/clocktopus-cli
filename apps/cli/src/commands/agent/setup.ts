@@ -15,10 +15,11 @@ import {
   resolveHookCommand,
 } from "../../lib/agent-config.js";
 import { verifyReceiver } from "../../lib/agent-receiver.js";
-import { agentSkillsDir, installAgentSkills } from "../../lib/agent-skills.js";
+import { installAgentSkills } from "../../lib/agent-skills.js";
 import {
   AGENT_COMPONENTS,
   findMachineTelemetry,
+  skillsDirs,
   surveyAgents,
 } from "../../lib/agents.js";
 import { ApiError, get, post } from "../../lib/api.js";
@@ -300,13 +301,16 @@ export async function runAgentSetup(
   }
 
   const sharing = skills
-    ? configured.filter(({ entry }) => entry.agent.usesSharedSkills)
+    ? configured.filter(({ entry }) => entry.agent.skillsDir)
     : [];
-  if (sharing.length > 0) {
-    console.log(
-      `\nSkills for ${labelList(sharing.map(({ entry }) => entry.agent.label))}`,
+  for (const dir of skillsDirs(sharing.map(({ entry }) => entry.agent))) {
+    const loading = sharing.filter(
+      ({ entry }) => entry.agent.skillsDir?.() === dir,
     );
-    for (const line of setUpSharedSkills()) console.log(line);
+    console.log(
+      `\nSkills for ${labelList(loading.map(({ entry }) => entry.agent.label))}`,
+    );
+    for (const line of setUpSharedSkills(dir)) console.log(line);
   }
 
   console.log("");
@@ -348,12 +352,10 @@ export async function runAgentSetup(
 
 // Telemetry and hooks above do not depend on the skills, so a failure here is
 // reported and setup carries on.
-function setUpSharedSkills(): string[] {
+function setUpSharedSkills(dir: string): string[] {
   try {
-    const names = installAgentSkills();
-    return [
-      labelled("Installed", `${names.join(", ")} in ${agentSkillsDir()}`),
-    ];
+    const names = installAgentSkills({ targetDir: dir });
+    return [labelled("Installed", `${names.join(", ")} in ${dir}`)];
   } catch (error) {
     return [
       labelled(

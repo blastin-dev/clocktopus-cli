@@ -153,7 +153,7 @@ program
   .option("--no-track-email", "Do not track this checkout's git email")
   .option(
     "-a, --agent <ids>",
-    "Configure only these agents (claude, codex, opencode, cursor). Repeatable or comma-separated.",
+    "Configure only these agents (claude, codex, opencode, cursor, antigravity). Repeatable or comma-separated.",
     collect,
   )
   .option(
@@ -295,7 +295,7 @@ agent
   )
   .option(
     "-a, --agent <ids>",
-    "Configure only these agents (claude, codex, opencode, cursor). Repeatable or comma-separated.",
+    "Configure only these agents (claude, codex, opencode, cursor, antigravity). Repeatable or comma-separated.",
     collect,
   )
   .option(
@@ -328,7 +328,7 @@ agent
   .option("--revoke", "Also revoke the ingest token, everywhere")
   .option(
     "-a, --agent <ids>",
-    "Remove only these agents (claude, codex, opencode, cursor). Repeatable or comma-separated.",
+    "Remove only these agents (claude, codex, opencode, cursor, antigravity). Repeatable or comma-separated.",
     collect,
   )
   .action((options: { revoke?: boolean; agent?: string[] }) =>

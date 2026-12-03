@@ -8,7 +8,7 @@ import type { AgentAdapter } from "./agents.js";
 import type { ClaudeRunner } from "./claude-plugin.js";
 import { refreshedHookCommand } from "./agent-config.js";
 import { hasAgentSkills, installAgentSkills } from "./agent-skills.js";
-import { AGENTS } from "./agents.js";
+import { AGENTS, skillsDirs } from "./agents.js";
 import {
   CLAUDE_PLUGIN_ID,
   cliVersion,
@@ -77,7 +77,7 @@ export function refreshAgentSetup(
     const lines = [
       ...(input.agents ?? AGENTS).flatMap(refreshAgent),
       ...refreshClaudePlugin(input.run ?? runClaude),
-      ...refreshSharedSkills(),
+      ...skillsDirs().flatMap(refreshSkills),
     ];
     setLastRunVersion(cliVersion());
     return { status: "refreshed" as const, lines };
@@ -156,10 +156,12 @@ function refreshClaudePlugin(run: ClaudeRunner): string[] {
   }
 }
 
-function refreshSharedSkills(): string[] {
+function refreshSkills(targetDir: string): string[] {
   try {
-    if (!hasAgentSkills()) return [];
-    return [`Skills: ${installAgentSkills().join(", ")}`];
+    if (!hasAgentSkills({ targetDir })) return [];
+    return [
+      `Skills in ${targetDir}: ${installAgentSkills({ targetDir }).join(", ")}`,
+    ];
   } catch (error) {
     return [`Skills: ✗ ${messageOf(error)}`];
   }
