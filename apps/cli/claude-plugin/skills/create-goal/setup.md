@@ -53,9 +53,9 @@ Choose where, first match wins:
    tracker.
 3. **Otherwise:** in Clocktopus. When `trackerKeyPrefixes` isn't empty, say in
    one line why its tracker wasn't used: for a prefix with a `tracker`, that
-   tracker isn't connected to Clocktopus; for one whose `tracker` is null,
-   Clocktopus hasn't received a ticket with it yet, so it can't tell which
-   tracker the prefix belongs to.
+   tracker doesn't send its tickets to Clocktopus's ticket API; for one whose
+   `tracker` is null, Clocktopus hasn't received a ticket with it yet, so it
+   can't tell which tracker the prefix belongs to.
 
 When the chosen tracker's MCP tools aren't available, say so and offer to
 create the task in Clocktopus instead; create nothing until the user answers.
@@ -73,14 +73,16 @@ newlines) and `kind`. In a tracker, the tracker gives its key and link.
 
 ## Registering a tracker ticket
 
-A Linear or Jira ticket gets into Clocktopus under its own key, before or
-without the tracker's webhook, through `register_ticket`. Register one right
-after creating it in a tracker, and before working on a tracker key that
-`get_task` returns as `null` or without a title. Read the ticket through the
-tracker's MCP tools, then call `register_ticket` with:
+A ticket from any tracker (Linear, Jira, Shortcut, GitHub Issues…) gets into
+Clocktopus under its own key, before or without the organisation's ticket API
+calls, through `register_ticket`. Register one right after creating it in a
+tracker, and before working on a tracker key that `get_task` returns as `null`
+or without a title. Read the ticket through the tracker's MCP tools, then call
+`register_ticket` with:
 
-- `repositoryUrl`, the ticket's `key`, and the tracker as `provider` (`linear`
-  or `jira`);
+- `repositoryUrl`, the ticket's `key`, and the tracker's name as `provider`:
+  the prefix's `tracker` from `get_repository_context` when it has one, else a
+  lowercase name such as `linear`, `jira` or `github-issues`;
 - `externalId`: the tracker's own id for the issue (a Linear issue's `id`, a
   Jira issue's numeric `id`), never its key. Leave it out only when the
   tracker's tools return none;
@@ -92,8 +94,8 @@ tracker's MCP tools, then call `register_ticket` with:
   date-time, so the task counts from then.
 
 After changing a ticket in a tracker that isn't in `trackers`, register it
-again: no webhook brings the change, and `update_task` edits only Clocktopus
-tasks.
+again: nothing else brings the change, and `update_task` edits only
+Clocktopus tasks.
 
 When the tracker's MCP tools aren't available, or `register_ticket` refuses
 the key's prefix, say so in one line and carry on: the key still names the

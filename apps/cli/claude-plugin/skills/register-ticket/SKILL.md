@@ -1,13 +1,13 @@
 ---
 name: register-ticket
-description: "Records Linear or Jira tickets in Clocktopus under their own keys, so the commits, pull requests and agent spend on them count towards them, even before or without the tracker's webhook. Checks first that the repository is linked to a Clocktopus project and that each ticket's prefix belongs to it, and otherwise does nothing, so any workflow can call it in any repository. Use right after a skill or workflow creates or changes a ticket in a tracker, or when the user asks to register, track or import a ticket in Clocktopus."
+description: "Records tickets from any tracker (Linear, Jira, Shortcut, GitHub Issues…) in Clocktopus under their own keys, so the commits, pull requests and agent spend on them count towards them, even before or without the organisation's ticket API calls. Checks first that the repository is linked to a Clocktopus project and that each ticket's prefix belongs to it, and otherwise does nothing, so any workflow can call it in any repository. Use right after a skill or workflow creates or changes a ticket in a tracker, or when the user asks to register, track or import a ticket in Clocktopus."
 argument-hint: "<ticket key> [more keys]"
 ---
 
 # Register a tracker ticket
 
 Another skill or workflow, often a repository's own, has just created or
-changed tickets in Linear or Jira, or the user named some. Record each in
+changed tickets in a tracker, or the user named some. Record each in
 Clocktopus under its own key, then hand back to whatever called this: it
 starts no work, and switches no branch.
 

@@ -86,7 +86,7 @@ Call `plan_goal` with the goal's `ref` as `goalId`. It returns:
   share with the goal. The ranking is only a hint: read the titles and
   summaries and judge relevance yourself
 
-When the tracker's own MCP tools are available (Linear or Jira), search it too
+When the tracker's own MCP tools are available, search it too
 for open tasks that match the goal, including anything in progress, and read
 the blocked-by relations of the goal's tasks. Pass any keys found that way to
 `get_ticket_flow` to learn their stage and cost.
