@@ -169,7 +169,7 @@ export async function runProjectStep(
     state.projectId = linked.id;
     state.projectName = linked.name;
     deps.log(
-      `✓ Project       ${status?.repository?.ownerRepo ?? "this repository"} is already in ${linked.name} (${linked.organizationName}) — nothing to create`,
+      `✓ Project       ${status?.repository?.ownerRepo ?? "this repository"} is already in ${linked.name} (${linked.organizationName}), so nothing to create`,
     );
     return;
   }
@@ -183,7 +183,7 @@ export async function runProjectStep(
 
   if (!checkout.remote || !status?.repository) {
     deps.log(
-      `✓ Organisation  ${organization.name} — no GitHub or Bitbucket remote here, so no project was attached`,
+      `✓ Organisation  ${organization.name} (no GitHub or Bitbucket remote here, so no project was attached)`,
     );
     return;
   }

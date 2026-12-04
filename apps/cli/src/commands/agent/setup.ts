@@ -81,10 +81,10 @@ export async function setupCommand(options: AgentSetupOptions): Promise<void> {
       process.exit(1);
       break;
     case "nothing_selected":
-      console.log("Nothing selected — no configuration was changed.");
+      console.log("Nothing selected, so no configuration was changed.");
       break;
     case "cancelled":
-      cancel("Setup cancelled — no configuration was changed.");
+      cancel("Setup cancelled. No configuration was changed.");
       break;
     case "configured":
       console.log("\nThen confirm it end to end:  clocktopus agent status");
@@ -178,10 +178,10 @@ export async function runAgentSetup(
     if (!check.ok) {
       rejection =
         check.reason === "invalid_token"
-          ? "Existing token was rejected by the receiver — minting a replacement."
-          : "Could not confirm the existing token — minting a replacement.";
+          ? "Existing token was rejected by the receiver. Minting a replacement."
+          : "Could not confirm the existing token. Minting a replacement.";
     } else if (check.userId !== null && check.userId !== userId) {
-      rejection = `The token on this machine reports to another Clocktopus account — minting one for ${email}.`;
+      rejection = `The token on this machine reports to another Clocktopus account. Minting one for ${email}.`;
     } else {
       token = candidate;
       break;
@@ -294,7 +294,7 @@ export async function runAgentSetup(
         );
       }
       if (isPanelNamed) {
-        console.log(labelled("Panel", "left out — Claude Code only"));
+        console.log(labelled("Panel", "left out (Claude Code only)"));
       }
     }
     for (const warning of warnings) console.log(labelled("", `✗ ${warning}`));
@@ -334,7 +334,7 @@ export async function runAgentSetup(
   }
 
   console.log(
-    `\nRestart ${labelList(configured.map((c) => c.entry.agent.label))} — the exporter and the hook\nread their configuration once, at process start.`,
+    `\nRestart ${labelList(configured.map((c) => c.entry.agent.label))}: the exporter and the hook\nread their configuration once, at process start.`,
   );
 
   for (const { entry } of configured) {
@@ -379,7 +379,7 @@ function setUpClaudePlugin(
     notes.push(
       labelled(
         "Panel",
-        "left out — it reads the MCP server, which is not selected",
+        "left out, since it reads the MCP server, which is not selected",
       ),
     );
     panel = false;
@@ -389,7 +389,7 @@ function setUpClaudePlugin(
     return [
       labelled(
         "Plugin",
-        "skipped — 'claude' is not on PATH; re-run setup once it is",
+        "skipped: 'claude' is not on PATH; re-run setup once it is",
       ),
       ...notes,
     ];
@@ -399,7 +399,7 @@ function setUpClaudePlugin(
     notes.push(
       labelled(
         "Panel",
-        `left out — ${unsupported}; update Claude Code and re-run setup`,
+        `left out: ${unsupported}; update Claude Code and re-run setup`,
       ),
     );
     panel = false;
@@ -467,7 +467,7 @@ async function selectAgents(
     for (const entry of chosen) {
       if (!entry.installed) {
         console.log(
-          `⚠ ${entry.agent.label} was not found on PATH — configuring it anyway.`,
+          `⚠ ${entry.agent.label} was not found on PATH. Configuring it anyway.`,
         );
       }
     }
@@ -579,12 +579,12 @@ function collectWarnings(
     const shadowed = findShadowedExports();
     if (shadowed.length > 0) {
       const lines = shadowed
-        .map(({ path, keys }) => `    ${path} — ${keys.join(", ")}`)
+        .map(({ path, keys }) => `    ${path}: ${keys.join(", ")}`)
         .join("\n");
       warnings.push(
         `⚠ These files export the same variables:\n${lines}\n` +
           "  settings.json is applied over the inherited environment, so those\n" +
-          "  exports are now ignored inside Claude Code. Remove them — two\n" +
+          "  exports are now ignored inside Claude Code. Remove them: two\n" +
           "  sources that disagree is how spend ends up on the wrong account.",
       );
     }
@@ -610,7 +610,7 @@ function collectWarnings(
     warnings.push(
       "⚠ 'clocktopus' is not on PATH as this executable, so the hook was\n" +
         "  installed with an absolute path. Reinstalling the CLI elsewhere will\n" +
-        "  break it — re-run 'clocktopus agent setup' if that happens.",
+        "  break it. Re-run 'clocktopus agent setup' if that happens.",
     );
   }
 
@@ -627,7 +627,7 @@ function describeCheck(
 ): string {
   switch (check.reason) {
     case "invalid_token":
-      return "401 — token unknown or revoked";
+      return "401: token unknown or revoked";
     case "unexpected_status":
       return `HTTP ${check.status}`;
     case "unreachable":

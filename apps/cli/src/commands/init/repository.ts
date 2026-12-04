@@ -345,7 +345,7 @@ export async function runRepositoryStep(
   const organizationId =
     state.organizationId ?? coverage?.connection?.organizationId ?? null;
   if (!organizationId) {
-    deps.log("⚠ Connection    skipped — no organisation to connect it to");
+    deps.log("⚠ Connection    skipped: no organisation to connect it to");
     return;
   }
 
@@ -384,7 +384,7 @@ export async function runRepositoryStep(
 
   if (mode === "skip") {
     deps.log(
-      `– Connection    skipped — run 'clocktopus init --connect ${repository.provider === "github" ? "app" : "manual"}' to connect ${repository.ownerRepo}`,
+      `– Connection    skipped. Run 'clocktopus init --connect ${repository.provider === "github" ? "app" : "manual"}' to connect ${repository.ownerRepo}`,
     );
     return;
   }

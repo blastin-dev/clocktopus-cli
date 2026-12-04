@@ -75,7 +75,7 @@ describe("checkClaudePanel", () => {
   it("names an older Claude Code as why the panel is missing", () => {
     expect(checkClaudePanel({ panel: false }, "2.1.200")).toMatchObject({
       ok: "warn",
-      detail: "not installed — Claude Code 2.1.200 is older than 2.1.310",
+      detail: "not installed: Claude Code 2.1.200 is older than 2.1.310",
     });
   });
 

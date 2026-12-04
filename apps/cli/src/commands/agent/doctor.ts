@@ -154,7 +154,7 @@ async function agentChecks(
         state.missingLanes.length === 0
           ? "every signal the receiver reads is configured"
           : `not being sent: ${state.missingLanes.join(", ")}`,
-      fix: `clocktopus agent setup --agent ${entry.agent.id} — this configuration predates it`,
+      fix: `clocktopus agent setup --agent ${entry.agent.id} (this configuration predates it)`,
     });
   }
 
@@ -220,7 +220,7 @@ async function agentChecks(
           ? `${credentials.endpoint} rejected the token (401)`
           : check.reason === "unexpected_status"
             ? `${credentials.endpoint} answered HTTP ${check.status}`
-            : `${credentials.endpoint} unreachable — ${check.message}`,
+            : `${credentials.endpoint} unreachable: ${check.message}`,
       fix:
         check.ok || check.reason !== "invalid_token"
           ? "Check the endpoint is reachable from this network"
@@ -254,7 +254,7 @@ async function agentChecks(
       ok: state.contextCommand !== null,
       detail: state.contextCommand
         ? `SessionStart → ${state.contextCommand}`
-        : "missing — sessions are not told which task their branch carries",
+        : "missing, so sessions are not told which task their branch carries",
       fix: `clocktopus agent setup --agent ${entry.agent.id}`,
     });
   }
@@ -288,7 +288,7 @@ function checkHookRuns(command: string): Check {
     return {
       label: "Hook executes",
       ok: false,
-      detail: `'${command}' failed — ${error instanceof Error ? error.message.split("\n")[0] : "unknown error"}`,
+      detail: `'${command}' failed: ${error instanceof Error ? error.message.split("\n")[0] : "unknown error"}`,
       fix: "clocktopus agent setup  (rewrites the hook with a resolvable path)",
     };
   }
@@ -338,7 +338,7 @@ export function checkClaudePanel(
     return {
       label: "Panel",
       ok: true,
-      detail: "installed — /clocktopus-panel in Claude Code opens it",
+      detail: "installed; /clocktopus-panel in Claude Code opens it",
     };
   }
   const update = `Update Claude Code to ${PANEL_MIN_CLAUDE_VERSION} or later`;
@@ -347,7 +347,7 @@ export function checkClaudePanel(
     ok: "warn",
     detail: plugin.panel
       ? `installed, but ${unsupported}`
-      : `not installed${unsupported ? ` — ${unsupported}` : ""}`,
+      : `not installed${unsupported ? `: ${unsupported}` : ""}`,
     fix: !unsupported
       ? "clocktopus agent setup --agent claude"
       : plugin.panel
@@ -386,7 +386,7 @@ function checkSkills(entry: AgentSurvey, dir: string): Check {
     return {
       label: "Skills",
       ok: "warn",
-      detail: `could not be read — ${error instanceof Error ? error.message : "unknown error"}`,
+      detail: `could not be read: ${error instanceof Error ? error.message : "unknown error"}`,
       fix,
     };
   }
@@ -432,7 +432,7 @@ function checkShadowedExports(): Check {
       .join("; "),
     fix:
       "settings.json is applied over the inherited environment, so these are\n" +
-      "      ignored inside Claude Code. Remove them — two sources that\n" +
+      "      ignored inside Claude Code. Remove them: two sources that\n" +
       "      disagree is how spend lands on the wrong account.",
   };
 }
@@ -512,7 +512,7 @@ function checkLastHookRun(): Check {
     return {
       label: "Last hook run",
       ok: "warn",
-      detail: "no record — no hook has run on this machine",
+      detail: "no record: no hook has run on this machine",
       fix: "Restart your agent and start a session",
     };
   }
@@ -529,8 +529,8 @@ function checkLastHookRun(): Check {
     label: "Last hook run",
     ok: !failed,
     detail: failed
-      ? `${formatAgo(lastRun.at)}${who} — ${lastRun.status ? `HTTP ${lastRun.status}` : (lastRun.error ?? "no response")}`
-      : `${formatAgo(lastRun.at)}${who} — HTTP ${lastRun.status}`,
+      ? `${formatAgo(lastRun.at)}${who}: ${lastRun.status ? `HTTP ${lastRun.status}` : (lastRun.error ?? "no response")}`
+      : `${formatAgo(lastRun.at)}${who}: HTTP ${lastRun.status}`,
     fix:
       lastRun.status === 401
         ? "clocktopus agent setup --force  (the token was rejected)"
@@ -565,8 +565,8 @@ function report(sections: Array<{ title: string; checks: Check[] }>): void {
     );
   } else {
     console.log(
-      `${failures} failing, ${warnings} to review. Fix the first failure above —\n` +
-        "the later ones are usually consequences of it.",
+      `${failures} failing, ${warnings} to review. Fix the first failure above.\n` +
+        "The later ones are usually consequences of it.",
     );
   }
 

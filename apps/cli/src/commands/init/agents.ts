@@ -32,13 +32,13 @@ export async function runAgentsStep(
     case "configured":
       deps.log(
         result.receiverAccepted
-          ? `✓ Agents        configured ${result.agents.join(", ")} — restart them to pick it up`
+          ? `✓ Agents        configured ${result.agents.join(", ")}; restart them to pick it up`
           : `⚠ Agents        configured ${result.agents.join(", ")}, but the receiver did not accept the token`,
       );
       return;
     case "nothing_selected":
       deps.log(
-        "– Agents        none selected — 'clocktopus agent setup' does it later",
+        "– Agents        none selected ('clocktopus agent setup' does it later)",
       );
       return;
     case "cancelled":

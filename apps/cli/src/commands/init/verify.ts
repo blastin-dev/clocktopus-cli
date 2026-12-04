@@ -156,13 +156,13 @@ function renderChecks(checks: RepoCheck[]): string[] {
 
 export const FAILURE_FIXES: Record<string, string> = {
   missing_signature:
-    "the delivery carried no signature — set the webhook's secret",
+    "the delivery carried no signature; set the webhook's secret",
   invalid_signature:
-    "no secret matched the delivery's signature — paste the secret again, or create a new one",
+    "no secret matched the delivery's signature; paste the secret again, or create a new one",
   invalid_json:
-    "the body was not JSON — set the content type to application/json",
+    "the body was not JSON; set the content type to application/json",
   invalid_payload:
-    "the payload was not a push or pull request — check the webhook's events",
+    "the payload was not a push or pull request; check the webhook's events",
   unknown_provider: "the request came from neither GitHub nor Bitbucket",
 };
 
@@ -178,7 +178,7 @@ const INGESTION_OUTCOMES: Record<string, { ok: boolean; text: string }> = {
   },
   skipped_locked: {
     ok: false,
-    text: "received, but the day is locked — unlock it on the Time screen",
+    text: "received, but the day is locked; unlock it on the Time screen",
   },
   skipped_no_subscription: {
     ok: false,
@@ -254,13 +254,13 @@ export async function runTestPush(
 ): Promise<void> {
   const branch = currentBranch(deps);
   if (!branch) {
-    deps.log("  ✗ Test push      skipped — check out a branch first");
+    deps.log("  ✗ Test push      skipped: check out a branch first");
     return;
   }
   const behind = commitsBehindOrigin(deps, branch);
   if (behind > 0) {
     deps.log(
-      `  ✗ Test push      skipped — ${branch} is ${behind} commit${behind === 1 ? "" : "s"} behind origin.\n` +
+      `  ✗ Test push      skipped: ${branch} is ${behind} commit${behind === 1 ? "" : "s"} behind origin.\n` +
         "      Pull, then run 'clocktopus init --only verify --test-push'.",
     );
     return;
