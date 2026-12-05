@@ -205,7 +205,7 @@ export function writeCodexConfig(input: {
     if (JSON.stringify(previous[key]) !== JSON.stringify(next[key])) {
       throw new Error(
         `Refusing to write ${path}: editing [otel] and [mcp_servers.${MCP_SERVER_NAME}] would have changed [${key}] as well. ` +
-          "Nothing was changed — please add those sections by hand, or move the file aside.",
+          "Nothing was changed. Please add those sections by hand, or move the file aside.",
       );
     }
   }

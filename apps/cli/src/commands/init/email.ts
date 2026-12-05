@@ -20,7 +20,7 @@ export function decideEmailStep(input: {
     return {
       action: "none",
       line:
-        "✗ Git email     this checkout has no user.email — set one with\n" +
+        "✗ Git email     this checkout has no user.email. Set one with\n" +
         "      git config user.email you@example.com",
     };
   }
@@ -28,7 +28,7 @@ export function decideEmailStep(input: {
   if (!input.authorEmail) {
     return {
       action: "none",
-      line: `⚠ Git email     ${email} — this server cannot compare it with your addresses`,
+      line: `⚠ Git email     ${email}: this server cannot compare it with your addresses`,
     };
   }
   switch (input.authorEmail.status) {

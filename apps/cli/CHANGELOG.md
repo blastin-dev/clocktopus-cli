@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.18.0](https://github.com/blastin-dev/clocktopus/compare/cli-v0.17.0...cli-v0.18.0) (2026-12-05)
+
+
+### Features
+
+* **clk-136:** let tickets and tasks carry images ([a717d2b](https://github.com/blastin-dev/clocktopus/commit/a717d2bc72b7964a8c027465ecfeba2aa4130173))
+
+
+### Bug Fixes
+
+* **clk-142:** replace em dashes in CLI output ([565ea1a](https://github.com/blastin-dev/clocktopus/commit/565ea1a68e141c56401a9747818830380649cd41))
+* **clk-142:** replace em dashes in UI copy, CLI output and docs ([a3a709c](https://github.com/blastin-dev/clocktopus/commit/a3a709c34a5cec775eb0ad08ac48d76468c06ac5))
+* **clk-142:** reword two CLI notes the em dash rewrite left awkward ([feb3525](https://github.com/blastin-dev/clocktopus/commit/feb3525d6c372be18cb1236f75ef91303edeca1c))
+
 ## [0.17.0](https://github.com/blastin-dev/clocktopus/compare/cli-v0.16.0...cli-v0.17.0) (2026-12-03)
 
 

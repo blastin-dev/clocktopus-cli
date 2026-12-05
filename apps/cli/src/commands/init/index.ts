@@ -157,7 +157,7 @@ export async function runInit(
   await deps.api.post("/api/onboarding/complete", {
     ...(checkout.remote ? {} : { tracksManually: true }),
   });
-  deps.log("\n✓ Setup complete — the web app now opens on your dashboard.");
+  deps.log("\n✓ Setup complete. The web app now opens on your dashboard.");
 }
 
 function runCommand(
@@ -226,7 +226,7 @@ export async function initCommand(options: InitOptions): Promise<void> {
     await runInit(options, deps, readCheckout(deps));
   } catch (error) {
     if (error instanceof InitCancelledError) {
-      console.error("\n✗ Setup cancelled — the steps already done are kept.");
+      console.error("\n✗ Setup cancelled. The steps already done are kept.");
       process.exit(130);
     }
     if (error instanceof ApiError && error.status === 401) {

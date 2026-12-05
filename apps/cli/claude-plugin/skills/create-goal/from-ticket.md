@@ -1,6 +1,6 @@
 # A goal from a tracker ticket
 
-The user named a Linear or Jira ticket (`BLA-12`): its prefix isn't the
+The user named a tracker ticket (`BLA-12`): its prefix isn't the
 project's `taskKeyPrefix`. The ticket is the ask; the goal breaks it down into
 sub-tasks of the ticket, each one pull request, tracked in the tracker. The
 ticket itself is never one of the goal's tasks: no code delivers it on its own,

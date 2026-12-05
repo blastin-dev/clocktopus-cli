@@ -101,7 +101,7 @@ export async function disableCommand(options: {
   }
 
   if (cleaned.length === 0) {
-    console.log("Nothing to remove — agent telemetry was not configured here.");
+    console.log("Nothing to remove: agent telemetry was not configured here.");
     return;
   }
 
@@ -130,7 +130,7 @@ async function revokeToken(agent: {
   if (!agent.tokenId) {
     console.log(
       "⚠ No token id on record, so nothing was revoked. This machine's token\n" +
-        "  was minted by an older version or on another machine — revoke it\n" +
+        "  was minted by an older version or on another machine. Revoke it\n" +
         "  from the dashboard instead.",
     );
     return;
@@ -139,7 +139,7 @@ async function revokeToken(agent: {
   if (!isLoggedIn()) {
     console.log(
       "⚠ Not logged in, so the token could not be revoked. Run 'clocktopus\n" +
-        "  login' and try again — the local configuration was still removed.",
+        "  login' and try again. The local configuration was still removed.",
     );
     return;
   }

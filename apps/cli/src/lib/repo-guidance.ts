@@ -88,7 +88,7 @@ export function attributionCheck(status: RepoStatusResponse): RepoCheck {
         ok: "warn",
         detail: "remote is not GitHub or Bitbucket",
         fix:
-          "Spend from this repository is recorded but cannot be attributed —\n" +
+          "Spend from this repository is recorded but cannot be attributed:\n" +
           "      only GitHub and Bitbucket remotes resolve to a project. A remote\n" +
           "      through an SSH host alias resolves when 'ssh -G <alias>' names\n" +
           "      github.com or bitbucket.org as its hostname.",
@@ -175,7 +175,7 @@ function coverageCheck(
     return {
       label: "Commit lane",
       ok: "warn",
-      detail: `${named} — GitHub confirmed it on ${pingTargetLabel(ping)} ${formatAgo(ping.receivedAt)}; waiting for a push`,
+      detail: `${named}: GitHub confirmed it on ${pingTargetLabel(ping)} ${formatAgo(ping.receivedAt)}; waiting for a push`,
       fix:
         missing.length > 0
           ? `It does not send ${eventLabels(missing)}. ${missingEventsConsequence(missing)} ${MISSING_EVENTS_FIX}`
@@ -188,7 +188,7 @@ function coverageCheck(
       return {
         label: "Commit lane",
         ok: "warn",
-        detail: `${named} covers it — waiting for a push`,
+        detail: `${named} covers it; waiting for a push`,
         fix:
           "Nothing to set up. The next push reaches Clocktopus through your\n" +
           "      team's connection, and each member is credited for their own commits.",
@@ -198,7 +198,7 @@ function coverageCheck(
       return {
         label: "Commit lane",
         ok: "warn",
-        detail: `${named} covers it — waiting for a push`,
+        detail: `${named} covers it; waiting for a push`,
         fix:
           "Its webhook is added to this repository once a project attaches it\n" +
           "      (see Project above); after that, the next push arrives through it.",
@@ -208,7 +208,7 @@ function coverageCheck(
       return {
         label: "Commit lane",
         ok: "warn",
-        detail: `${named} — could not read which repositories it can see`,
+        detail: `${named}: could not read which repositories it can see`,
         fix:
           `If ${where} is among them, the next push arrives through it. Check\n` +
           `      under ${dashboard}/settings/webhooks → Change repositories on GitHub.`,
@@ -221,7 +221,7 @@ function coverageCheck(
         detail: `${named} has not delivered from this repository yet`,
         fix:
           "If that webhook is on this repository, or on its organisation or\n" +
-          "      workspace, the next push arrives through it — nothing to set up.\n" +
+          "      workspace, the next push arrives through it. Nothing to set up.\n" +
           `      If it is not: ${connectInstructions(status, coverage.appInstallAccount)}`,
       };
 
@@ -245,7 +245,7 @@ function coverageCheck(
         label: "Commit lane",
         ok: false,
         detail:
-          "nothing connects this repository — no commits are reaching Clocktopus",
+          "nothing connects this repository, so no commits are reaching Clocktopus",
         fix:
           "Agent spend is recorded, but with no human time beside it the\n" +
           "      true-cost comparison has only one side. " +
@@ -279,7 +279,7 @@ export function commitLaneCheck(status: RepoStatusResponse): RepoCheck {
     detail: "no commit has arrived from this repository",
     fix:
       "If your team's GitHub App or webhook covers this repository, push a\n" +
-      "      commit — nothing to set up. If nothing does: " +
+      "      commit. Nothing to set up. If nothing does: " +
       connectInstructions(status, null),
   };
 }

@@ -394,7 +394,7 @@ const codexAdapter: AgentAdapter = {
     return [
       "Start Codex once and answer 'Trust all and continue' when it asks\n" +
         `  about ${missing}. Until then Clocktopus records neither the spend nor\n` +
-        "  the repository of a Codex session — it will not run an unapproved hook.",
+        "  the repository of a Codex session; it will not run an unapproved hook.",
     ];
   },
 };

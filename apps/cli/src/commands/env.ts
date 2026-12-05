@@ -45,7 +45,7 @@ export function envCommand(options: { json?: boolean }): void {
   console.log(
     labelled(
       "Environment",
-      `${describe(current.apiUrl)}${current.isProduction ? "" : "  — not production"}`,
+      `${describe(current.apiUrl)}${current.isProduction ? "" : " (not production)"}`,
     ),
   );
   if (current.apiUrl !== chosen) {

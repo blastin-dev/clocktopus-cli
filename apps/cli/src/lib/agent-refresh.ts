@@ -136,7 +136,7 @@ function refreshClaudePlugin(run: ClaudeRunner): string[] {
         claude.ok ? claude.output : null,
       );
       if (unsupported) {
-        notes.push(`Claude plugin: panel left out — ${unsupported}`);
+        notes.push(`Claude plugin: panel left out (${unsupported})`);
         panel = false;
       }
     }

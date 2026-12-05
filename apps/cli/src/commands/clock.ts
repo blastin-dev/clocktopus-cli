@@ -66,7 +66,7 @@ export async function clockInCommand(
       console.log(`    Time: ${response.signal.effectiveTime}`);
       console.log(`    Timezone: ${response.signal.timezone}`);
     } else if (response.signal.reopened) {
-      console.log(`\nPrevious session reopened — clock-out removed.`);
+      console.log(`\nPrevious session reopened; clock-out removed.`);
       console.log(`  Clocked in since:`);
       console.log(`    Date: ${response.signal.workDate}`);
       console.log(`    Time: ${response.signal.effectiveTime}`);

@@ -120,7 +120,7 @@ describe("commitLaneCheck", () => {
     expect(check.detail).toContain(
       "has not delivered from this repository yet",
     );
-    expect(check.fix).toContain("nothing to set up");
+    expect(check.fix).toContain("Nothing to set up");
     expect(check.fix).toContain("One connection covers the whole team");
   });
 

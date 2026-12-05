@@ -196,7 +196,7 @@ export function diagnose(input: {
   if (hookLive && !metricsLive && input.expectsSpend) {
     return [
       "⚠ Sessions are arriving with repository context, but no spend is.\n" +
-        "  The telemetry exporter is not reaching the receiver — every session\n" +
+        "  The telemetry exporter is not reaching the receiver, so every session\n" +
         "  will show $0.00, which is indistinguishable from cheap work. Check\n" +
         "  the exporter config with 'clocktopus agent doctor'.",
     ];
@@ -206,7 +206,7 @@ export function diagnose(input: {
     return [
       "⚠ Spend is arriving, but no repository context is. The SessionStart /\n" +
         "  SessionEnd hook is not running, and no telemetry stream carries path\n" +
-        "  data at all — so these sessions cannot be attributed to a project.\n" +
+        "  data at all, so these sessions cannot be attributed to a project.\n" +
         "  Check the hook with 'clocktopus agent doctor'.",
     ];
   }
@@ -216,7 +216,7 @@ export function diagnose(input: {
   if (input.unattributedSessions > 0) {
     return [
       `⚠ In the last 7 days, ${input.unattributedSessions} of ${input.sessions} sessions had no project.\n` +
-        '  Their spend is recorded and counted — it lands in the "Unattributed\n' +
+        '  Their spend is recorded and counted: it lands in the "Unattributed\n' +
         '  agent work" row rather than against a client.\n' +
         "\n" +
         "  A session takes its project from the repository it ran in, so the fix\n" +
@@ -246,7 +246,7 @@ function readLocalSummary(): string[] {
   for (const entry of survey) {
     if (entry.unreadable) {
       lines.push(
-        labelled(entry.agent.label, "config unreadable — see 'agent doctor'"),
+        labelled(entry.agent.label, "config unreadable (see 'agent doctor')"),
       );
       continue;
     }
@@ -255,7 +255,7 @@ function readLocalSummary(): string[] {
       lines.push(
         labelled(
           entry.agent.label,
-          `not reporting — run 'clocktopus agent setup --agent ${entry.agent.id}'`,
+          `not reporting. Run 'clocktopus agent setup --agent ${entry.agent.id}'`,
         ),
       );
       continue;
@@ -268,7 +268,7 @@ function readLocalSummary(): string[] {
       labelled(
         entry.agent.label,
         pending.length > 0
-          ? "configured, waiting on approval — see 'agent doctor'"
+          ? "configured, waiting on approval (see 'agent doctor')"
           : "configured",
       ),
     );
@@ -280,10 +280,10 @@ function readLocalSummary(): string[] {
   if (lastRun) {
     const outcome =
       lastRun.status === null || lastRun.status === undefined
-        ? `failed — ${lastRun.error ?? "no response"}`
+        ? `failed: ${lastRun.error ?? "no response"}`
         : lastRun.status >= 200 && lastRun.status < 300
           ? `HTTP ${lastRun.status}`
-          : `HTTP ${lastRun.status} — rejected`;
+          : `HTTP ${lastRun.status}, rejected`;
     lines.push(
       labelled(
         "Last hook",
@@ -301,11 +301,11 @@ function readLocalSummary(): string[] {
 
 function claudePluginLine(): string {
   const plugin = readClaudePlugin();
-  if (!plugin) return labelled("Plugin", "unknown — see 'agent doctor'");
+  if (!plugin) return labelled("Plugin", "unknown (see 'agent doctor')");
   if (!plugin.installed) {
     return labelled(
       "Plugin",
-      "not installed — run 'clocktopus agent setup --agent claude'",
+      "not installed. Run 'clocktopus agent setup --agent claude'",
     );
   }
   return labelled(
