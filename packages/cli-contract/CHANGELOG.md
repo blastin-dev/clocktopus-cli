@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.0](https://github.com/blastin-dev/clocktopus/compare/cli-contract-v0.17.0...cli-contract-v0.18.0) (2026-12-05)
+
+
+### Miscellaneous Chores
+
+* **cli-contract:** Synchronize cli versions
+
 ## [0.17.0](https://github.com/blastin-dev/clocktopus/compare/cli-contract-v0.16.0...cli-contract-v0.17.0) (2026-12-03)
 
 
